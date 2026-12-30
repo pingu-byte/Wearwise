@@ -103,7 +103,7 @@ export default function App() {
         <Chat messages={messages} status={status} onSend={send} closet={closet} onOwn={own} />
       )}
       {/* Only hidden, so your search results are still there when you come back */}
-      <Search hidden={page !== "search"} closet={closet} onAdd={own} />
+      <Search hidden={page !== "search"} style={style} closet={closet} onAdd={own} />
       {page === "closet" && (
         <Closet closet={closet} onRemove={disown} onFindMore={() => setPage("search")} />
       )}

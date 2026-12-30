@@ -8,7 +8,15 @@ import ProductCard from "./ProductCard.jsx";
 
 const IDEAS = ["White Oxford shirt", "Navy blazer", "Black straight jeans", "Leather loafers"];
 
-export default function Search({ hidden, closet, onAdd }) {
+// "white shirt" becomes "women's white shirt", unless you already typed men's or women's
+function withStyle(text, style) {
+  if (/\b(women|woman|men|man|ladies|girl|boy|kid|unisex)('?s)?\b/i.test(text)) return text;
+  if (style === "Womenswear") return `women's ${text}`;
+  if (style === "Menswear") return `men's ${text}`;
+  return text; // "A mix of both"
+}
+
+export default function Search({ hidden, style, closet, onAdd }) {
   const [query, setQuery] = useState("");
   const [country, setCountry] = useState("US");
   const [results, setResults] = useState([]);
@@ -22,7 +30,7 @@ export default function Search({ hidden, closet, onAdd }) {
     setSearching(true);
     setNote("Searching stores…");
     try {
-      const found = await searchClothes(text.trim(), country);
+      const found = await searchClothes(withStyle(text.trim(), style), country);
       setResults(found);
       setCategory("All");
       setNote(found.length ? "" : "Nothing found. Try adding the brand or the color.");

@@ -1,53 +1,84 @@
-# server.py - the web address that the page (and later the phone app) talks to.
+# server.py - the web addresses that the website and the phone app talk to.
 # Run it with:  uvicorn server:app --reload
-import re
+from uuid import uuid4
 
-import requests
-from fastapi import FastAPI
+import anthropic
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from weather import get_forecast
+import closet
+import stylist
+from store import search_products
 
+load_dotenv()  # reads your keys from backend/.env
 app = FastAPI(title="Wearwise")
+
+chats = {}  # open chats, by id. They are forgotten when the server restarts.
 
 
 class ChatMessage(BaseModel):
+    chat_id: str = ""  # empty for a new chat
     text: str
+    style: str = "Womenswear"
 
 
+class Product(BaseModel):
+    name: str
+    store: str = ""
+    price: str = ""
+    image: str
+    link: str = ""
+
+
+# ---------- Chat ----------
 @app.post("/api/chat")
 def chat(message: ChatMessage):
+    chat_id = message.chat_id or uuid4().hex
+    memory = chats.setdefault(chat_id, {"history": [], "products": {}})
+    steps_before = len(memory["history"])
     try:
-        return {"text": answer(message.text)}
-    except ValueError as e:  # a message we wrote ourselves, such as "I couldn't find..."
-        return {"text": str(e)}
-    except requests.RequestException as e:
-        print(f"Weather error: {e}")
-        return {"text": "The weather service didn't answer. Please try again in a minute."}
+        answers = stylist.reply(memory["history"], memory["products"], message.text, message.style)
+    except Exception as e:
+        print(f"Stylist error: {e!r}")
+        del memory["history"][steps_before:]  # forget the half-finished answer
+        answers = [{"kind": "error", "text": friendly_error(e)}]
+    return {"chat_id": chat_id, "answers": answers}
 
 
-def answer(text):
-    """Only knows the weather for now. In step 4 Claude takes over this job."""
-    # Looks for a city with capital letters after "in", "around" or "to"
-    match = re.search(r"\b(?:in|around|to) ((?:[A-Z][\w.'-]*\s?)+)", text)
-    if not match:
-        return "Which city? Try something like: a formal outfit for tomorrow in New York."
-
-    forecast = get_forecast(match.group(1).strip(" .?!,"))
-    day = pick_day(text.lower(), forecast["days"])
-    unit = forecast["unit"]
-    return (
-        f"{forecast['place']} on {day['weekday']}: {day['sky']}, "
-        f"feels like {day['feels_low']}{unit} to {day['feels_high']}{unit}, "
-        f"{day['rain_chance']}% chance of rain or snow. "
-        "I can check the weather now, and I learn to pick outfits in step 4."
-    )
+def friendly_error(e):
+    if isinstance(e, anthropic.AuthenticationError) or "authentication" in str(e).lower():
+        return "Claude needs a working ANTHROPIC_API_KEY in backend/.env. Add it, then restart the server."
+    if isinstance(e, anthropic.RateLimitError):
+        return "Too many requests right now. Wait a minute and try again."
+    if isinstance(e, anthropic.APIStatusError):
+        return f"Claude returned an error: {e.message}"
+    if isinstance(e, anthropic.APIConnectionError):
+        return "Couldn't reach Claude. Check your internet connection."
+    return str(e)
 
 
-def pick_day(text, days):
-    if "tomorrow" in text:
-        return days[1]
-    for day in days:
-        if day["weekday"].lower() in text:
-            return day
-    return days[0]  # no day mentioned, so today
+# ---------- Clothes search and closet ----------
+@app.get("/api/search")
+def search(q: str, country: str = "US"):
+    try:
+        return search_products(q, country, limit=12)
+    except RuntimeError as e:  # a message we wrote ourselves in store.py
+        raise HTTPException(502, str(e))
+
+
+@app.get("/api/closet")
+def get_closet():
+    return closet.list_items()
+
+
+@app.post("/api/closet")
+def add_to_closet(product: Product):
+    closet.add_item(product.model_dump())
+    return closet.list_items()
+
+
+@app.delete("/api/closet/{item_id}")
+def remove_from_closet(item_id: int):
+    closet.remove_item(item_id)
+    return closet.list_items()

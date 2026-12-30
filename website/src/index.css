@@ -1,42 +1,130 @@
+/* The serif font for titles. This line has to stay first. */
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400..700&display=swap");
+
 /* Colors, taken from Manso. Change them here and the whole site follows. */
 :root {
-  --page: #f7f3ec;
-  --soft: #efe9df;
+  --page: #f5f0e8;
+  --soft: #e8e2d9;
   --card: #ffffff;
   --line: #ddd6cc;
   --text: #2d2a26;
   --muted: #6b6560;
-  --accent: #7a5f38;
+  --accent: #7d6139;
+  --error: #9c3a3a;
+  --serif: "Playfair Display", Georgia, serif;
 }
 
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
-button, textarea { font: inherit; color: inherit; border: 0; background: none; }
+button, input, select, textarea { font: inherit; color: inherit; border: 0; background: none; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: 0.5; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+h1 { margin: 0; font: 2rem/1.2 var(--serif); }
+h2 { margin: 0; font: 1.3rem/1.3 var(--serif); }
+.muted { color: var(--muted); font-size: 0.875rem; }
+.eyebrow { display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 0.875rem; color: var(--accent); }
 
 /* Layout */
 .app { height: 100dvh; display: flex; flex-direction: column; }
-.brand { padding: 16px 24px; font: 1.4rem Georgia, serif; }
+.top { display: flex; align-items: center; gap: 12px; padding: 10px 24px; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 8px; font: 1.3rem var(--serif); }
+.logo { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px;
+  background: var(--accent); color: #fff; font-weight: 700; }
+.tabs { display: flex; gap: 4px; margin: 0 auto; }
+.tab { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; color: var(--muted); }
+.tab:hover { color: var(--text); }
+.tab.active { background: var(--soft); color: var(--text); }
 .scroll { flex: 1; overflow-y: auto; }
+.problem { padding: 8px 24px; text-align: center; color: var(--error); background: var(--card); }
+
+/* Chat */
 .conversation, .dock, .welcome { width: 100%; max-width: 768px; margin: 0 auto; padding: 16px 24px; }
-.conversation { display: flex; flex-direction: column; gap: 20px; }
-
-/* Welcome screen */
+.conversation { display: flex; flex-direction: column; gap: 16px; }
 .welcome { flex: 1; overflow-y: auto; display: flex; flex-direction: column; justify-content: safe center; gap: 8px; }
-.welcome h1 { margin: 0 0 16px; text-align: center; font: 2rem/1.2 Georgia, serif; }
-.example { padding: 8px 16px; text-align: left; color: var(--muted); border-radius: 10px; }
+.welcome h1 { margin-bottom: 16px; text-align: center; }
+.example { padding: 8px 16px; text-align: left; color: var(--muted); border-radius: 12px; }
 .example:hover { background: var(--soft); color: var(--text); }
+.user, .text, .error { max-width: 85%; padding: 12px 16px; border-radius: 16px; }
+.user { align-self: flex-end; background: var(--accent); color: #fff; }
+.text, .error { align-self: flex-start; background: var(--card); border: 1px solid var(--line); }
+.error { color: var(--error); }
+.status { display: flex; align-items: center; gap: 10px; min-height: 1.5em; color: var(--muted); }
+.outfit { display: grid; gap: 12px; padding: 20px; background: var(--card);
+  border: 1px solid var(--line); border-radius: 16px; }
 
-/* Messages */
-.user { align-self: flex-end; max-width: 80%; padding: 10px 16px; border-radius: 18px; background: var(--soft); }
-.status { min-height: 1.5em; color: var(--muted); }
+/* The three dots while the stylist thinks */
+.dots { display: flex; gap: 4px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
+.dots i:nth-child(2) { animation-delay: 0.2s; }
+.dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes blink { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .dots i { animation: none; } }
 
-/* The box you type in */
-.message-box { display: flex; align-items: flex-end; gap: 8px; padding: 8px; margin-bottom: 8px;
-  background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
-.message-box:focus-within { border-color: var(--accent); }
-.message-box textarea { flex: 1; min-width: 0; max-height: 200px; padding: 10px; outline: 0;
-  resize: none; field-sizing: content; }
-.message-box button { padding: 10px 16px; border-radius: 12px; background: var(--accent); color: #fff; }
+/* The boxes you type in */
+.message-box, .search-bar { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); }
+.message-box { align-items: flex-end; padding: 6px; border-radius: 26px; }
+.message-box textarea { flex: 1; min-width: 0; max-height: 200px; padding: 8px 12px; resize: none; field-sizing: content; }
+.search-bar { min-height: 52px; padding: 5px 5px 5px 16px; border-radius: 14px; color: var(--muted); }
+.search-bar input { flex: 1; min-width: 0; color: var(--text); }
+.message-box:focus-within, .search-bar:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--soft); }
+.message-box textarea, .search-bar input { outline: 0; }
+
+/* Buttons */
+.main-button { padding: 8px 18px; border-radius: 10px; background: var(--accent); color: #fff; }
+.icon-button, .send-button { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; }
+.icon-button:hover:enabled { background: var(--soft); }
+.send-button { background: var(--accent); color: #fff; }
+.round-button { position: fixed; right: 32px; bottom: 32px; display: grid; place-items: center;
+  width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: #fff;
+  box-shadow: 0 4px 12px rgb(45 42 38 / 0.25); }
+.card-button { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+  margin-top: 8px; padding: 7px; font-size: 0.875rem; border-radius: 10px; background: var(--page); }
+.card-button:hover:enabled { background: var(--soft); }
+select { padding: 6px 4px; color: var(--muted); font-size: 0.875rem; }
+
+/* The round category buttons */
+.pills { display: flex; gap: 8px; padding: 2px; overflow-x: auto; scrollbar-width: none; }
+.pill { flex: none; padding: 7px 16px; font-size: 0.875rem; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--line); }
+.pill:hover { background: var(--soft); }
+.pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Search and closet pages */
+.page { max-width: 1000px; margin: 0 auto; padding: 28px 24px 96px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.page-title { display: grid; gap: 4px; text-align: center; }
+.empty { justify-items: center; padding-top: 20vh; text-align: center; }
+
+/* Clothes */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 12px; }
+.page .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.grid.faded { opacity: 0.4; }
+.product { display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.photo { position: relative; display: block; color: inherit; }
+.photo img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
+.tag { position: absolute; top: 8px; left: 8px; max-width: calc(100% - 16px); padding: 3px 8px;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-size: 0.7rem; border-radius: 6px; background: rgb(45 42 38 / 0.85); color: #fff; }
+.tag.owned { top: auto; bottom: 8px; background: var(--accent); }
+.product-info { flex: 1; display: flex; flex-direction: column; padding: 12px; border-top: 1px solid var(--page); }
+.product-name { height: 2.7em; overflow: hidden; font-size: 0.9rem; line-height: 1.35; }
+.price { min-height: 1.5em; margin-top: 4px; font-weight: 600; font-size: 0.9rem; color: var(--accent); }
+
+/* On a phone the tabs move to the bottom, like in an app */
+@media (max-width: 700px) {
+  .app { padding-bottom: 62px; }
+  .top { padding: 10px 16px; }
+  .brand { margin-right: auto; }
+  .tabs { position: fixed; z-index: 1; inset: auto 0 0; justify-content: space-around; height: 62px;
+    background: var(--card); border-top: 1px solid var(--line); }
+  .tab { flex-direction: column; justify-content: center; gap: 2px; font-size: 0.75rem; }
+  .tab.active { background: none; color: var(--accent); font-weight: 600; }
+  .page { padding: 20px 16px 88px; }
+  .page .grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .conversation, .dock { padding: 12px 16px; }
+  .outfit { padding: 14px; }
+  .round-button { right: 20px; bottom: 82px; }
+}

@@ -1,5 +1,7 @@
 // Chat.jsx - draws the conversation and the box you type in
 import { useEffect, useRef, useState } from "react";
+import { ArrowUp, Plus, Sparkles } from "lucide-react";
+import ProductCard from "./ProductCard.jsx";
 
 const EXAMPLES = [
   "Can you recommend me a formal outfit for tomorrow in New York? I have a job interview.",
@@ -7,7 +9,7 @@ const EXAMPLES = [
   "I need a warm outfit for walking around Chicago today.",
 ];
 
-export default function Chat({ messages, status, onSend }) {
+export default function Chat({ messages, status, onSend, closet, onOwn }) {
   const bottom = useRef(null);
 
   // Scroll down whenever something new appears
@@ -19,6 +21,7 @@ export default function Chat({ messages, status, onSend }) {
   if (messages.length === 0) {
     return (
       <main className="welcome">
+        <span className="eyebrow"><Sparkles size={16} /> Your stylist</span>
         <h1>What are you dressing for?</h1>
         <MessageBox busy={false} onSend={onSend} />
         {EXAMPLES.map((text) => (
@@ -34,10 +37,17 @@ export default function Chat({ messages, status, onSend }) {
     <>
       <main className="scroll">
         <div className="conversation">
-          {messages.map((message, i) => (
-            <p key={i} className={message.role}>{message.text}</p>
-          ))}
-          <p className="status" role="status">{status}</p>
+          {messages.map((message, i) =>
+            message.kind === "outfit" ? (
+              <Outfit key={i} outfit={message.outfit} closet={closet} onOwn={onOwn} />
+            ) : (
+              <p key={i} className={message.kind}>{message.text}</p>
+            ),
+          )}
+          <p className="status" role="status">
+            {status && <span className="dots"><i /><i /><i /></span>}
+            {status}
+          </p>
           <div ref={bottom} />
         </div>
       </main>
@@ -45,6 +55,31 @@ export default function Chat({ messages, status, onSend }) {
         <MessageBox busy={status !== ""} onSend={onSend} />
       </footer>
     </>
+  );
+}
+
+// The outfit card: a title, the weather, the clothes and the reason
+function Outfit({ outfit, closet, onOwn }) {
+  return (
+    <section className="outfit">
+      <h2>{outfit.title}</h2>
+      <p className="muted">{outfit.weather}</p>
+      <div className="grid">
+        {outfit.pieces.map((piece, i) => {
+          const owned = closet.some((item) => item.image === piece.image);
+          return (
+            <ProductCard key={i} product={piece} owned={owned}>
+              {!owned && (
+                <button className="card-button" onClick={() => onOwn(piece)}>
+                  <Plus size={16} /> I own this
+                </button>
+              )}
+            </ProductCard>
+          );
+        })}
+      </div>
+      <p>{outfit.why}</p>
+    </section>
   );
 }
 
@@ -77,7 +112,9 @@ function MessageBox({ busy, onSend }) {
         onChange={(event) => setText(event.target.value)}
         onKeyDown={onKeyDown}
       />
-      <button disabled={busy || !text.trim()}>Send</button>
+      <button className="send-button" aria-label="Send" disabled={busy || !text.trim()}>
+        <ArrowUp size={20} />
+      </button>
     </form>
   );
 }

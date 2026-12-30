@@ -107,6 +107,8 @@ export default function App() {
       {page === "closet" && (
         <Closet closet={closet} onRemove={disown} onFindMore={() => setPage("search")} />
       )}
+
+      <footer className="footer">© 2026 Hannah Kim. All rights reserved.</footer>
     </div>
   );
 }

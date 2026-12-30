@@ -1,7 +1,7 @@
 /* The serif font for titles. This line has to stay first. */
 @import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400..700&display=swap");
 
-/* Colors, taken from Manso. Change them here and the whole site follows. */
+/* Colors, Change them here and the whole site follows. */
 :root {
   --page: #f5f0e8;
   --soft: #e8e2d9;
